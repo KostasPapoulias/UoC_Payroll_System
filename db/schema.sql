@@ -1,0 +1,83 @@
+drop database if exists uoc_payroll;
+create database uoc_payroll;
+USE uoc_payroll;
+
+create table if not exists department( 
+    department_id int auto_increment primary key, 
+    name varchar(100)
+);
+
+create table if not exists staff_category(	
+    staff_category_id int auto_increment primary key,
+    staff_category_name varchar(50)
+);
+
+create table if not exists employment_type(
+    employment_type_id int auto_increment primary key,
+    employment_type_name varchar(50)
+);
+
+create table if not exists salary_category(
+    salary_category_id int auto_increment primary key, 
+    base_salary decimal(10,2), 
+    family_allowance_rate decimal(4,2), 
+    research_allowance decimal(10,2), 
+    library_allowance decimal(10,2)
+);
+
+create table if not exists employee(
+    employee_id int auto_increment primary key,
+    full_name varchar(100),  
+    address varchar(150),
+    phone varchar(20), 
+    marital_status enum('single', 'married'), 
+    hire_date date, 
+    is_active boolean default true,
+    bank_account varchar(34), 
+    bank_name varchar(50), 
+    department_id int, 
+    staff_category_id int,
+    employment_type_id int, 
+    salary_category_id int,
+    
+    foreign key (department_id) references department(department_id),
+	foreign key (staff_category_id) references staff_category(staff_category_id),
+	foreign key (employment_type_id) references employment_type(employment_type_id),
+	foreign key (salary_category_id) references salary_category(salary_category_id)
+);
+
+create table if not exists child (
+    child_id int auto_increment primary key, 
+    employee_id int, 
+    birth_date date,
+    foreign key (employee_id) references employee(employee_id) on delete cascade
+);
+
+create table if not exists payment (
+    payment_id int auto_increment primary key, 
+    employee_id int, 
+    payment_date date, 
+    base_amount decimal(10,2),
+    family_allowance decimal(10,2),
+    other_allowance decimal(10,2),
+    total_amount decimal(10,2),
+    
+    foreign key (employee_id) references employee(employee_id)
+);
+
+create table if not exists contract (
+    contract_id int auto_increment primary key, 
+    employee_id int, 
+    start_date date, 
+    end_date date, 
+    salary_amount decimal(10,2),
+    foreign key(employee_id) references employee(employee_id)
+);
+
+
+
+insert into staff_category (staff_category_name) values ('Administrative'), ('Teaching');
+insert into employment_type (employment_type_name)values ('Permanent'), ('Contract');
+insert into department (name)values ('Computer Science'), ('Physics');
+insert into salary_category (base_salary, family_allowance_rate, research_allowance, library_allowance)values('1200.00', '0.05', '250.00', '100.00');
+
