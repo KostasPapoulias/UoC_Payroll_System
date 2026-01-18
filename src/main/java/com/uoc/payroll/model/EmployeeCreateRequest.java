@@ -4,7 +4,8 @@ package com.uoc.payroll.model;
  * DTO for creating a new employee
  */
 public class EmployeeCreateRequest {
-    private final String fullName;
+    private final String firstName;
+    private final String lastName;
     private final String address;
     private final String phone;
     private final String maritalStatus;
@@ -16,7 +17,8 @@ public class EmployeeCreateRequest {
     private final Integer salaryCategoryId;
 
     public EmployeeCreateRequest(
-            String fullName,
+            String firstName,
+            String lastName,
             String address,
             String phone,
             String maritalStatus,
@@ -26,7 +28,8 @@ public class EmployeeCreateRequest {
             Integer staffCategoryId,
             Integer employmentTypeId,
             Integer salaryCategoryId) {
-        this.fullName = fullName;
+        this.firstName = firstName;
+        this.lastName = lastName;
         this.address = address;
         this.phone = phone;
         this.maritalStatus = maritalStatus;
@@ -38,8 +41,12 @@ public class EmployeeCreateRequest {
         this.salaryCategoryId = salaryCategoryId;
     }
 
-    public String getFullName() {
-        return fullName;
+    public String getFirstName() {
+        return firstName;
+    }
+    
+     public String getLastName() {
+        return lastName;
     }
 
     public String getAddress() {
@@ -82,7 +89,7 @@ public class EmployeeCreateRequest {
      * validations for required fields.
      */
     public void validate() {
-        if (isBlank(fullName)) {
+        if (isBlank(firstName) || (isBlank(lastName))) {
             throw new IllegalArgumentException("Full name is required");
         }
         if (maritalStatus == null || (!"single".equalsIgnoreCase(maritalStatus) && !"married".equalsIgnoreCase(maritalStatus))) {
