@@ -1,16 +1,12 @@
 package com.uoc.payroll;
 
 import com.uoc.payroll.service.EmployeeService;
-import com.uoc.payroll.ui.HireEmployeeFrame;
+import com.uoc.payroll.ui.MainMenuFrame; // <--- Αλλαγή Import
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
 
-/**
- * Swing application entry point for UoC Payroll System
- * Initializes database connection and launches the ui
- */
 public class SwingApp {
     
     private static final Logger logger = LoggerFactory.getLogger(SwingApp.class);
@@ -29,9 +25,9 @@ public class SwingApp {
 
             // launch UI
             SwingUtilities.invokeLater(() -> {
-                HireEmployeeFrame frame = new HireEmployeeFrame(employeeService);
-                frame.setVisible(true);
-                logger.info("Hire Employee UI launched successfully");
+                MainMenuFrame mainFrame = new MainMenuFrame(employeeService);
+                mainFrame.setVisible(true);
+                logger.info("Main Menu UI launched successfully");
             });
             
         } catch (Exception ex) {
