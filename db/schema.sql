@@ -18,7 +18,8 @@ create table if not exists employment_type(
 );
 
 create table if not exists salary_category(
-    salary_category_id int auto_increment primary key, 
+    salary_category_id int auto_increment primary key,
+    name varchar(100) not null unique,
     base_salary decimal(10,2), 
     family_allowance_rate decimal(4,2), 
     research_allowance decimal(10,2), 
@@ -77,7 +78,16 @@ create table if not exists contract (
 
 
 insert into staff_category (staff_category_name) values ('Administrative'), ('Teaching');
-insert into employment_type (employment_type_name)values ('Permanent'), ('Contract');
-insert into department (name)values ('Computer Science'), ('Physics');
-insert into salary_category (base_salary, family_allowance_rate, research_allowance, library_allowance)values('1200.00', '0.05', '250.00', '100.00');
+insert into employment_type (employment_type_name) values ('Permanent'), ('Contract');
+insert into department (name) values ('Computer Science'), ('Physics');
+
+--4 default salary categories
+insert into salary_category (name, base_salary, family_allowance_rate, research_allowance, library_allowance)
+values 
+    ('Administrative Permanent', 1200.00, 0.05, 0.00, 0.00),
+    ('Administrative Contract', 0.00, 0.05, 0.00, 0.00),
+    ('Teaching Permanent', 1500.00, 0.05, 250.00, 0.00),
+    ('Teaching Contract', 0.00, 0.05, 0.00, 100.00)
+on duplicate key update 
+    name = values(name);
 
