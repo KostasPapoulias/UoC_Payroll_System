@@ -92,6 +92,14 @@ public class EmployeeService {
         try {
             conn = db.getConnection();
             conn.setAutoCommit(false);
+            
+             /*Find and set day of month*/
+            LocalDate realTime = LocalDate.now(),hireDay;
+            if(realTime.getDayOfMonth() == 1){
+                hireDay = realTime;
+            }else{
+               hireDay = realTime.plusMonths(1).withDayOfMonth(1);
+            }
 
             String sql = "INSERT INTO employee (first_name, last_name, address, phone, marital_status, hire_date, is_active, bank_account, bank_name, department_id, staff_category_id, employment_type_id, salary_category_id) "
                     + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -101,7 +109,7 @@ public class EmployeeService {
             stmt.setString(3, request.getAddress());
             stmt.setString(4, request.getPhone());
             stmt.setString(5, request.getMaritalStatus());
-            stmt.setDate(6, Date.valueOf(LocalDate.now()));
+            stmt.setDate(6, java.sql.Date.valueOf(hireDay));
             stmt.setBoolean(7, true);
             stmt.setString(8, request.getBankAccount());
             stmt.setString(9, request.getBankName());
