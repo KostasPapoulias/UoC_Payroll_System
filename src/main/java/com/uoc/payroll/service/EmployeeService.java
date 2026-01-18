@@ -93,21 +93,22 @@ public class EmployeeService {
             conn = db.getConnection();
             conn.setAutoCommit(false);
 
-            String sql = "INSERT INTO employee (full_name, address, phone, marital_status, hire_date, is_active, bank_account, bank_name, department_id, staff_category_id, employment_type_id, salary_category_id) "
-                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            String sql = "INSERT INTO employee (first_name, last_name, address, phone, marital_status, hire_date, is_active, bank_account, bank_name, department_id, staff_category_id, employment_type_id, salary_category_id) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-            stmt.setString(1, request.getFullName());
-            stmt.setString(2, request.getAddress());
-            stmt.setString(3, request.getPhone());
-            stmt.setString(4, request.getMaritalStatus());
-            stmt.setDate(5, Date.valueOf(LocalDate.now()));
-            stmt.setBoolean(6, true);
-            stmt.setString(7, request.getBankAccount());
-            stmt.setString(8, request.getBankName());
-            stmt.setInt(9, request.getDepartmentId());
-            stmt.setInt(10, request.getStaffCategoryId());
-            stmt.setInt(11, request.getEmploymentTypeId());
-            stmt.setInt(12, request.getSalaryCategoryId());
+            stmt.setString(1, request.getFirstName());
+            stmt.setString(2, request.getLastName());
+            stmt.setString(3, request.getAddress());
+            stmt.setString(4, request.getPhone());
+            stmt.setString(5, request.getMaritalStatus());
+            stmt.setDate(6, Date.valueOf(LocalDate.now()));
+            stmt.setBoolean(7, true);
+            stmt.setString(8, request.getBankAccount());
+            stmt.setString(9, request.getBankName());
+            stmt.setInt(10, request.getDepartmentId());
+            stmt.setInt(11, request.getStaffCategoryId());
+            stmt.setInt(12, request.getEmploymentTypeId());
+            stmt.setInt(13, request.getSalaryCategoryId());
 
             int rows = stmt.executeUpdate();
             if (rows == 0) {
