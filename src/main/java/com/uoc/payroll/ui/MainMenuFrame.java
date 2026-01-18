@@ -2,6 +2,7 @@ package com.uoc.payroll.ui;
 
 import com.uoc.payroll.service.EmployeeService;
 import com.uoc.payroll.service.ContractService;
+import com.uoc.payroll.service.SalaryPolicyService;
 import javax.swing.*;
 import java.awt.*;
 
@@ -9,10 +10,12 @@ public class MainMenuFrame extends JFrame {
 
     private final EmployeeService employeeService;
     private final ContractService contractService;
+    private final SalaryPolicyService salaryPolicyService;
 
-    public MainMenuFrame(EmployeeService employeeService,ContractService contractService) {
+    public MainMenuFrame(EmployeeService employeeService, ContractService contractService, SalaryPolicyService salaryPolicyService) {
         this.employeeService = employeeService;
         this.contractService = contractService;
+        this.salaryPolicyService = salaryPolicyService;
         initializeUI();
     }
 
@@ -40,9 +43,11 @@ public class MainMenuFrame extends JFrame {
         btnEdit.addActionListener(e -> showPlaceholder("Edit Employee Details"));
         panel.add(btnEdit);
         
-        JButton btnPayroll = new JButton("4. Calculate Payroll");
-        btnPayroll.addActionListener(e -> showPlaceholder("Calculate Payroll"));
-        panel.add(btnPayroll);
+        JButton btnUpdateSalary = new JButton("4. Update Salary Categories");
+        btnUpdateSalary.setFont(new Font("Arial", Font.BOLD, 14));
+        btnUpdateSalary.addActionListener(e -> openUpdateSalaryCategoryFrame());
+        panel.add(btnUpdateSalary);
+        
 
         JButton btnFire = new JButton("5. Dismiss / Retire Employee");
         btnFire.setFont(new Font("Arial", Font.BOLD, 14));
@@ -52,7 +57,11 @@ public class MainMenuFrame extends JFrame {
         });
         panel.add(btnFire);
        
-        JButton btnReports = new JButton("6. Reports / Search");
+        JButton btnPayroll = new JButton("6. Calculate Payroll");
+        btnPayroll.addActionListener(e -> showPlaceholder("Calculate Payroll"));
+        panel.add(btnPayroll);
+
+        JButton btnReports = new JButton("7. Reports / Search");
         btnReports.addActionListener(e -> showPlaceholder("Reports"));
         panel.add(btnReports);
        
@@ -72,6 +81,12 @@ public class MainMenuFrame extends JFrame {
     
     private void openContractFrame() {
         ContractFrame frame = new ContractFrame(contractService);
+        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        frame.setVisible(true);
+    }
+
+    private void openUpdateSalaryCategoryFrame() {
+        UpdateSalaryCategoryFrame frame = new UpdateSalaryCategoryFrame(salaryPolicyService);
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         frame.setVisible(true);
     }
