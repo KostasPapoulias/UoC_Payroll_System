@@ -16,7 +16,8 @@ public class HireEmployeeFrame extends JFrame {
 
     private final EmployeeService employeeService;
 
-    private JTextField fullNameField;
+    private JTextField firstNameField;
+    private JTextField lastNameField;
     private JTextField addressField;
     private JTextField phoneField;
     private JComboBox<String> maritalStatusCombo;
@@ -40,11 +41,13 @@ public class HireEmployeeFrame extends JFrame {
         setSize(480, 520);
         setLocationRelativeTo(null);
 
-        JPanel panel = new JPanel(new GridLayout(12, 2, 10, 10));
+        //JPanel panel = new JPanel(new GridLayout(12, 2, 10, 10));
+        JPanel panel = new JPanel(new GridLayout(0, 1, 5, 5));
         panel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
 
-        fullNameField = new JTextField();
+        firstNameField = new JTextField();
+        lastNameField = new JTextField();
         addressField = new JTextField();
         phoneField = new JTextField();
         maritalStatusCombo = new JComboBox<>(new String[] {"single", "married"});
@@ -55,8 +58,11 @@ public class HireEmployeeFrame extends JFrame {
         employmentTypeCombo = new JComboBox<>();
         salaryCategoryCombo = new JComboBox<>();
 
-        panel.add(new JLabel("Full Name"));
-        panel.add(fullNameField);
+        panel.add(new JLabel("First Name"));
+        panel.add(firstNameField);
+        
+        panel.add(new JLabel("Last Name"));
+        panel.add(lastNameField);
 
         panel.add(new JLabel("Address"));
         panel.add(addressField);
@@ -97,7 +103,9 @@ public class HireEmployeeFrame extends JFrame {
         panel.add(new JLabel("Status"));
         panel.add(statusLabel);
 
-        add(panel);
+        JScrollPane scrollPane = new JScrollPane(panel);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16); 
+        add(scrollPane);
     }
 
     private void loadDropdowns() {
@@ -128,7 +136,8 @@ public class HireEmployeeFrame extends JFrame {
     private void handleHire() {
         try {
             EmployeeCreateRequest request = new EmployeeCreateRequest(
-                    fullNameField.getText(),
+                    firstNameField.getText(),
+                    lastNameField.getText(),
                     addressField.getText(),
                     phoneField.getText(),
                     (String) maritalStatusCombo.getSelectedItem(),
@@ -160,7 +169,8 @@ public class HireEmployeeFrame extends JFrame {
 
 
     private void clearFields() {
-        fullNameField.setText("");
+        firstNameField.setText("");
+        lastNameField.setText("");
         addressField.setText("");
         phoneField.setText("");
         bankAccountField.setText("");
