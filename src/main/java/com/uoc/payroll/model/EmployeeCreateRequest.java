@@ -89,11 +89,23 @@ public class EmployeeCreateRequest {
      * validations for required fields.
      */
     public void validate() {
-        if (isBlank(firstName) || (isBlank(lastName))) {
+        if (isBlank(firstName) || isBlank(lastName)) {
             throw new IllegalArgumentException("Full name is required");
+        }    
+        if (isBlank(address)) {
+            throw new IllegalArgumentException("Address is required");
         }
+        if (isBlank(phone)) {
+            throw new IllegalArgumentException("Phone number is required");
+        }       
         if (maritalStatus == null || (!"single".equalsIgnoreCase(maritalStatus) && !"married".equalsIgnoreCase(maritalStatus))) {
             throw new IllegalArgumentException("Marital status must be single or married");
+        }        
+        if (isBlank(bankAccount)) {
+            throw new IllegalArgumentException("Bank Account (IBAN) is required");
+        }
+        if (isBlank(bankName)) {
+            throw new IllegalArgumentException("Bank Name is required");
         }
         requirePositive(departmentId, "Department");
         requirePositive(staffCategoryId, "Staff category");
