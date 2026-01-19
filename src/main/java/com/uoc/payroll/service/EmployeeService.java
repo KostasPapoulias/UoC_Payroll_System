@@ -193,7 +193,6 @@ public class EmployeeService {
     public void fireEmployee(int employeeId)throws SQLException{
         db.dismissEmployee(employeeId);
     }
-}
     /**
      * Retrieves a list of all employees from the database using the view full_emp_details.
      */
