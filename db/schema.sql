@@ -131,7 +131,5 @@ left join department d on e.department_id = d.department_id
 left join staff_category sc on e.staff_category_id = sc.staff_category_id
 left join employment_type et on e.employment_type_id = et.employment_type_id
 left join salary_category sl on e.salary_category_id = sl.salary_category_id
-
-
-
+;
 

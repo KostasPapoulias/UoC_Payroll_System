@@ -4,6 +4,7 @@ import com.uoc.payroll.service.EmployeeService;
 import com.uoc.payroll.service.ContractService;
 import com.uoc.payroll.service.SalaryPolicyService;
 import com.uoc.payroll.service.PayrollService;
+import com.uoc.payroll.service.ReportService;
 import javax.swing.*;
 import java.awt.*;
 
@@ -58,15 +59,17 @@ public class MainMenuFrame extends JFrame {
              fireFrame.setVisible(true);
         });
         panel.add(btnFire);
-        
+       
         JButton btnPayroll = new JButton("6. Calculate Payroll");
+        btnPayroll.setFont(new Font("Arial", Font.BOLD, 14));
         btnPayroll.addActionListener(e -> openPayrollFrame());
         panel.add(btnPayroll);
 
-        JButton btnReports = new JButton("7. Reports / Search");
-        btnReports.addActionListener(e -> showPlaceholder("Reports"));
+        JButton btnReports = new JButton("6. Questions + Sql command window");
+        btnReports.setFont(new Font("Arial", Font.BOLD, 14));
+        btnReports.addActionListener(e -> openReportsFrame()); 
         panel.add(btnReports);
-        
+       
         JButton btnExit = new JButton("Exit");
         btnExit.setForeground(Color.RED);
         btnExit.addActionListener(e -> System.exit(0));
@@ -99,15 +102,21 @@ public class MainMenuFrame extends JFrame {
         frame.setVisible(true);
     }
 
-    private void openEditListFrame() {
-        EmployeeListFrame frame = new EmployeeListFrame(employeeService);
-        frame.setVisible(true);
-    }
-
     private void showPlaceholder(String title) {
         JOptionPane.showMessageDialog(this,
             "The feature '" + title + "' will be implemented soon.",
             "Under Construction",
             JOptionPane.INFORMATION_MESSAGE);
+    }
+    
+     private void openEditListFrame() {
+        EmployeeListFrame frame = new EmployeeListFrame(employeeService);
+        frame.setVisible(true);
+    }
+     
+     private void openReportsFrame() {
+        ReportService reportService = new ReportService(employeeService.getDb());      
+        ReportServiceFrame frame = new ReportServiceFrame(reportService);
+        frame.setVisible(true);
     }
 }
