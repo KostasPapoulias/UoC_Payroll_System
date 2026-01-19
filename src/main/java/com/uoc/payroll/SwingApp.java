@@ -3,6 +3,7 @@ package com.uoc.payroll;
 import com.uoc.payroll.service.EmployeeService;
 import com.uoc.payroll.service.ContractService;
 import com.uoc.payroll.service.SalaryPolicyService;
+import com.uoc.payroll.service.PayrollService;
 import com.uoc.payroll.ui.MainMenuFrame;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,8 +24,9 @@ public class SwingApp {
             EmployeeService employeeService = new EmployeeService(db);
             ContractService contractService = new ContractService(db);
             SalaryPolicyService salaryPolicyService = new SalaryPolicyService(db);
+            PayrollService payrollService = new PayrollService(db);
             SwingUtilities.invokeLater(() -> {
-                MainMenuFrame mainFrame = new MainMenuFrame(employeeService, contractService, salaryPolicyService);
+                MainMenuFrame mainFrame = new MainMenuFrame(employeeService, contractService, salaryPolicyService, payrollService);
                 mainFrame.setVisible(true);
                 logger.info("Main Menu UI launched successfully");
             });
