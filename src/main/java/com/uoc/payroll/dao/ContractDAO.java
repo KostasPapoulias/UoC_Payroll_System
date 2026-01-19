@@ -70,4 +70,16 @@ public class ContractDAO {
         public LocalDate getStartDate() { return startDate; }
         public LocalDate getEndDate() { return endDate; }
     }
+    
+    
+    public void saveContract(Connection conn, int employeeId, LocalDate startDate, LocalDate endDate, BigDecimal salary) throws SQLException {
+        String sql = "INSERT INTO contract (employee_id, start_date, end_date, salary_amount) VALUES (?, ?, ?, ?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, employeeId);
+            ps.setDate(2, Date.valueOf(startDate));
+            ps.setDate(3, Date.valueOf(endDate));
+            ps.setBigDecimal(4, salary);
+            ps.executeUpdate();
+        }
+    }
 }

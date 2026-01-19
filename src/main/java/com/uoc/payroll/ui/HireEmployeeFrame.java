@@ -36,15 +36,13 @@ public class HireEmployeeFrame extends JFrame {
     }
 
     private void initializeUI() {
-        setTitle("Hire Employee (perm)");
+        setTitle("Hire Employee");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(480, 520);
+        setSize(480, 560);
         setLocationRelativeTo(null);
 
-        //JPanel panel = new JPanel(new GridLayout(12, 2, 10, 10));
         JPanel panel = new JPanel(new GridLayout(0, 1, 5, 5));
         panel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
-
 
         firstNameField = new JTextField();
         lastNameField = new JTextField();

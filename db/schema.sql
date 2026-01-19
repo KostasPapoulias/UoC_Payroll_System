@@ -18,7 +18,7 @@ create table if not exists employment_type(
 );
 
 create table if not exists salary_category(
-    salary_category_id int auto_increment primary key,
+    salary_category_id int auto_increment primary key, 
     name varchar(100) not null unique,
     base_salary decimal(10,2), 
     family_allowance_rate decimal(4,2), 
@@ -79,10 +79,10 @@ create table if not exists contract (
 
 
 insert into staff_category (staff_category_name) values ('Administrative'), ('Teaching');
-insert into employment_type (employment_type_name) values ('Permanent'), ('Contract');
-insert into department (name) values ('Computer Science'), ('Physics');
+insert into employment_type (employment_type_name)values ('Permanent'), ('Contract');
+insert into department (name)values ('Computer Science'), ('Physics'),('Maths'),('Chemistry'),('Biology');
 
---4 default salary categories
+
 insert into salary_category (name, base_salary, family_allowance_rate, research_allowance, library_allowance)
 values 
     ('Administrative Permanent', 1200.00, 0.05, 0.00, 0.00),
@@ -92,8 +92,6 @@ values
 on duplicate key update 
     name = values(name);
 
-
-
 create view view_active_permanent_employees as
 select
 	e.employee_id,
@@ -108,20 +106,6 @@ where e.is_active = true
 and et.employment_type_name = 'Permanent';
 
 
-
-
-create view view_active_permanent_employees as
-select
-	e.employee_id,
-	e.first_name,
-	e.last_name,
-	e.department_id,
-	e.hire_date
-from 
-	employee e
-join employment_type et on e.employment_type_id = et.employment_type_id
-where e.is_active = true 
-and et.employment_type_name = 'Permanent';
 
 create or replace view full_emp_details as select
 	e.employee_id,

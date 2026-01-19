@@ -78,39 +78,37 @@ public class PayrollService {
             System.out.println("  Staff Category ID: " + emp.getStaffCategoryId());
             System.out.println("  Hire Date: " + emp.getHireDate());
             
-            boolean isPermanent = emp.getEmploymentTypeId() == 1;
-            boolean isContract = emp.getEmploymentTypeId() == 2;
-            
-            // Salary category is always needed (for allowances and base salary for permanent)
-            if (emp.getSalaryCategoryId() == 0 || emp.getSalaryCategoryId() < 1) {
-                System.out.println(" SKIPPED: Missing salary_category_id");
-                continue;
+            SalaryCategory category=null;
+            try{
+                if(emp.getSalaryCategoryId()>0){
+                    category=salaryCategoryDAO.findById(emp.getSalaryCategoryId());
+                }
+            }catch(Exception e){
+                System.out.println("ERROR LOADING CATEGORY: "+e.getMessage());
             }
             
-            SalaryCategory category = salaryCategoryDAO.findById(emp.getSalaryCategoryId());
             if (category == null) {
-                System.out.println(" SKIPPED: Salary category " + emp.getSalaryCategoryId() + " not found in DB");
-                continue;
+                System.out.println(" WARNING: Salary category " + emp.getSalaryCategoryId() + " not found or missing.");
+            } else {
+                System.out.println("  Category: " + category.getName());
             }
-            System.out.println("  Category: " + category.getName());
             
-            // Derive category label
             String categoryLabel = deriveCategoryLabel(emp.getStaffCategoryId(), emp.getEmploymentTypeId());
             System.out.println("  Classification: " + categoryLabel);
-
+            
             BigDecimal base = resolveBaseSalary(emp, category, paymentDate);
             if (base == null) {
-                System.out.println(" SKIPPED: No base salary (contract employee without active contract on " + paymentDate + ")");
-                continue;
+                System.out.println(" WARNING: No base salary found (missing contract?). Setting to 0.");
+                base = BigDecimal.ZERO;
             }
             System.out.println("  Base Salary: " + base);
-
+            
             BigDecimal yearsMultiplier = calculateYearsMultiplier(emp.getHireDate(), paymentDate);
             BigDecimal baseWithYears = base.multiply(yearsMultiplier).setScale(2, RoundingMode.HALF_UP);
-
+            
             BigDecimal familyAllowance = calculateFamilyAllowance(emp, category, baseWithYears, paymentDate);
             BigDecimal otherAllowance = calculateOtherAllowance(emp, category);
-
+            
             PayrollRow row = new PayrollRow(
                     emp.getEmployeeId(),
                     emp.getFullName(),
@@ -122,6 +120,7 @@ public class PayrollService {
             );
             rows.add(row);
             System.out.println(" ADDED to payroll: Total = " + row.getTotalSalary());
+            
         }
         System.out.println("\n=== TOTAL ROWS: " + rows.size() + " ===\n");
         return rows;

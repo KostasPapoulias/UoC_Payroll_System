@@ -14,6 +14,7 @@ public class PayrollRow {
     private final BigDecimal familyAllowance;
     private final BigDecimal otherAllowance;
 
+
     public PayrollRow(int employeeId, String employeeName, String categoryName,
                       BigDecimal baseSalary, BigDecimal yearsMultiplier,
                       BigDecimal familyAllowance, BigDecimal otherAllowance) {
