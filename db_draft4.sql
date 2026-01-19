@@ -27,7 +27,8 @@ create table if not exists salary_category(
 
 create table if not exists employee(
     employee_id int auto_increment primary key,
-    full_name varchar(100),  
+    first_name varchar(50),
+    last_name varchar(50),
     address varchar(150),
     phone varchar(20), 
     marital_status enum('single', 'married'), 
@@ -80,5 +81,22 @@ insert into staff_category (staff_category_name) values ('Administrative'), ('Te
 insert into employment_type (employment_type_name)values ('Permanent'), ('Contract');
 insert into department (name)values ('Computer Science'), ('Physics');
 insert into salary_category (base_salary, family_allowance_rate, research_allowance, library_allowance)values('1200.00', '0.05', '250.00', '100.00');
+
+
+
+create view view_active_permanent_employees as
+select
+	e.employee_id,
+	e.first_name,
+	e.last_name,
+	e.department_id,
+	e.hire_date
+from 
+	employee e
+join employment_type et on e.employment_type_id = et.employment_type_id
+where e.is_active = true 
+and et.employment_type_name = 'Permanent';
+
+
 
 
