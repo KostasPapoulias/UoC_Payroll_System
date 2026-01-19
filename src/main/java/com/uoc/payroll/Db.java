@@ -132,4 +132,29 @@ public class Db {
             }
         }
     }
+    
+    
+    
+    public void dismissEmployee(int employeeId)throws SQLException{
+        String sql = "UPDATE employee SET is_active = false WHERE employee_id = ?";
+        Connection conn =null;
+        PreparedStatement statement = null;
+        try{
+            conn=getConnection();
+            statement=conn.prepareStatement(sql);
+            statement.setInt(1,employeeId);
+            int temp = statement.executeUpdate();
+            if(temp==0){
+                throw new SQLException("EMPLOYEE NOT FOUND");
+            }
+            logger.info("EMPLOYEE WITH ID [{}] HAS BEEN DISMISSED", employeeId);
+        }finally{
+            if(statement!=null){
+                statement.close();
+            }
+            if(conn!=null){
+                conn.close();
+            }
+        }
+    }
 }

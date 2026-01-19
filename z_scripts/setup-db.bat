@@ -37,9 +37,9 @@ if %ERRORLEVEL% NEQ 0 (
 )
 
 REM Check if schema file exists
-if not exist "db\schema.sql" (
-    echo ERROR: db\schema.sql not found
-    echo Please run this script from the project root directory
+if not exist "..\db\schema.sql" (
+    echo ERROR: ..\db\schema.sql not found
+    echo Please run this script from the z_scripts directory
     pause
     exit /b 1
 )
@@ -52,7 +52,7 @@ echo   - Insert seed data
 echo.
 
 REM Import the schema
-mysql -u root -h localhost < db\schema.sql
+mysql -u root -h localhost < ..\db\schema.sql
 
 if %ERRORLEVEL% NEQ 0 (
     echo.
@@ -60,7 +60,7 @@ if %ERRORLEVEL% NEQ 0 (
     echo Please check:
     echo   - MySQL is running (XAMPP Control Panel)
     echo   - MySQL user 'root' with no password (default XAMPP)
-    echo   - db\schema.sql file exists
+    echo   - ..\db\schema.sql file exists
     echo.
     pause
     exit /b 1

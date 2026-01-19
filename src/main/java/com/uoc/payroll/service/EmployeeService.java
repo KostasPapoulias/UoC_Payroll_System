@@ -158,6 +158,42 @@ public class EmployeeService {
             }
         }
     }
+    
+    /**mono energoi kai monimoi ypallhloi*/
+    public List<Option> loadActivePermanentEmployees() throws SQLException{
+        List<Option> employees = new ArrayList<>();
+        String sql = "SELECT employee_id, first_name,last_name FROM view_active_permanent_employees";
+        Connection conn=null;
+        PreparedStatement statement=null;
+        java.sql.ResultSet result=null;
+        try{
+            conn=db.getConnection();
+            statement=conn.prepareStatement(sql);
+            result = statement.executeQuery();
+            while(result.next()){
+                int id=  result.getInt("employee_id");
+                String name = result.getString("first_name")+" "+result.getString("last_name");
+                employees.add(new Option(id,name));
+            }
+        }finally{
+            if(result!=null){
+                result.close();
+            }
+            if(statement!=null){
+                statement.close();
+            }
+            if(conn!=null){
+                conn.close();
+            }
+        }
+        return employees;
+    }
+    
+    
+    public void fireEmployee(int employeeId)throws SQLException{
+        db.dismissEmployee(employeeId);
+    }
+}
     /**
      * Retrieves a list of all employees from the database using the view full_emp_details.
      */

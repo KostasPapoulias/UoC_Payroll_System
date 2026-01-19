@@ -2,6 +2,8 @@ package com.uoc.payroll.ui;
 
 import com.uoc.payroll.service.EmployeeService;
 import com.uoc.payroll.service.ContractService;
+import com.uoc.payroll.service.SalaryPolicyService;
+import com.uoc.payroll.service.PayrollService;
 import javax.swing.*;
 import java.awt.*;
 
@@ -9,10 +11,14 @@ public class MainMenuFrame extends JFrame {
 
     private final EmployeeService employeeService;
     private final ContractService contractService;
+    private final SalaryPolicyService salaryPolicyService;
+    private final PayrollService payrollService;
 
-    public MainMenuFrame(EmployeeService employeeService,ContractService contractService) {
+    public MainMenuFrame(EmployeeService employeeService, ContractService contractService, SalaryPolicyService salaryPolicyService, PayrollService payrollService) {
         this.employeeService = employeeService;
         this.contractService = contractService;
+        this.salaryPolicyService = salaryPolicyService;
+        this.payrollService = payrollService;
         initializeUI();
     }
 
@@ -37,6 +43,28 @@ public class MainMenuFrame extends JFrame {
         panel.add(btnContract);
         
         JButton btnEdit = new JButton("3. Edit Employee Details");
+        btnEdit.addActionListener(e -> showPlaceholder("Edit Employee Details"));
+        panel.add(btnEdit);
+        
+        JButton btnUpdateSalary = new JButton("4. Update Salary Categories");
+        btnUpdateSalary.setFont(new Font("Arial", Font.BOLD, 14));
+        btnUpdateSalary.addActionListener(e -> openUpdateSalaryCategoryFrame());
+        panel.add(btnUpdateSalary);
+        
+
+           JButton btnFire = new JButton("5. Dismiss / Retire Employee");
+        btnFire.setFont(new Font("Arial", Font.BOLD, 14));
+        btnFire.addActionListener(e -> {
+             FireEmployeeFrame fireFrame = new FireEmployeeFrame(employeeService);
+             fireFrame.setVisible(true);
+        });
+        panel.add(btnFire);
+       
+           JButton btnPayroll = new JButton("6. Calculate Payroll");
+           btnPayroll.addActionListener(e -> openPayrollFrame());
+        panel.add(btnPayroll);
+
+        JButton btnReports = new JButton("7. Reports / Search");
         btnEdit.setFont(new Font("Arial", Font.BOLD, 14));
         btnEdit.addActionListener(e -> openEditListFrame());
         panel.add(btnEdit);
@@ -72,6 +100,16 @@ public class MainMenuFrame extends JFrame {
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         frame.setVisible(true);
     }
+
+    private void openUpdateSalaryCategoryFrame() {
+        UpdateSalaryCategoryFrame frame = new UpdateSalaryCategoryFrame(salaryPolicyService);
+        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        frame.setVisible(true);
+    }
+
+    private void openPayrollFrame() {
+        PayrollFrame frame = new PayrollFrame(payrollService);
+        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
     
     private void openEditListFrame() {
         EmployeeListFrame frame = new EmployeeListFrame(employeeService);
