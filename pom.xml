@@ -74,8 +74,7 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.1.0</version>
                 <configuration>
-                    <!-- <mainClass>com.uoc.payroll.Main</mainClass> -->
-                    <mainClass>${exec.mainClass}</mainClass>
+                    <mainClass>com.uoc.payroll.Main</mainClass>
                 </configuration>
             </plugin>
         </plugins>
