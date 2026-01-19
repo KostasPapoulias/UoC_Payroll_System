@@ -4,7 +4,7 @@ import com.uoc.payroll.Db;
 import com.uoc.payroll.model.EmployeeCreateRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
+import com.uoc.payroll.model.EmployeeSummary;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -196,8 +196,8 @@ public class EmployeeService {
     /**
      * Retrieves a list of all employees from the database using the view full_emp_details.
      */
-    public java.util.List<com.uoc.payroll.model.EmployeeSummary> findAllEmployees() throws java.sql.SQLException {
-        java.util.List<com.uoc.payroll.model.EmployeeSummary> list = new java.util.ArrayList<>();
+    public List<EmployeeSummary> findAllEmployees() throws SQLException {
+        List<EmployeeSummary> list = new java.util.ArrayList<>();
         
         String sql = "SELECT employee_id, first_name, last_name, department_name, staff_category_name, employment_type_name FROM full_emp_details ORDER BY last_name";
         
