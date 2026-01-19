@@ -65,6 +65,19 @@ public class MainMenuFrame extends JFrame {
         panel.add(btnPayroll);
 
         JButton btnReports = new JButton("7. Reports / Search");
+        btnEdit.setFont(new Font("Arial", Font.BOLD, 14));
+        btnEdit.addActionListener(e -> openEditListFrame());
+        panel.add(btnEdit);
+        
+        JButton btnPayroll = new JButton("4. Calculate Payroll");
+        btnPayroll.addActionListener(e -> showPlaceholder("Calculate Payroll"));
+        panel.add(btnPayroll);
+
+        JButton btnHistory = new JButton("5. Employee History");
+        btnHistory.addActionListener(e -> showPlaceholder("Employee History"));
+        panel.add(btnHistory);
+       
+        JButton btnReports = new JButton("6. Reports / Search");
         btnReports.addActionListener(e -> showPlaceholder("Reports"));
         panel.add(btnReports);
        
@@ -97,6 +110,9 @@ public class MainMenuFrame extends JFrame {
     private void openPayrollFrame() {
         PayrollFrame frame = new PayrollFrame(payrollService);
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+    
+    private void openEditListFrame() {
+        EmployeeListFrame frame = new EmployeeListFrame(employeeService);
         frame.setVisible(true);
     }
 
