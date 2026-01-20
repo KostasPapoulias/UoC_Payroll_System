@@ -196,8 +196,6 @@ public class PayrollFrame extends JFrame {
         StringBuilder sb = new StringBuilder();
         sb.append("Totals per Category:\n");
         
-        // Debug: print actual category names
-        System.out.println("DEBUG: Actual categories in map: " + totalsByCategory.keySet());
         
         // Display all categories in a fixed order
         String[] categories = {"Administrative Permanent", "Administrative Contract", "Teaching Permanent", "Teaching Contract"};

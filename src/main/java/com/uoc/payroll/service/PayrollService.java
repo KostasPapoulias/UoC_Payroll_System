@@ -228,15 +228,18 @@ public class PayrollService {
 
     private BigDecimal calculateFamilyAllowance(EmployeeDAO.EmployeeInfo emp, SalaryCategory category,
                                                 BigDecimal baseWithYears, LocalDate paymentDate) throws SQLException {
-        if (!"married".equalsIgnoreCase(emp.getMaritalStatus())) {
-            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
-        }
         int minorChildren = childDAO.countMinorChildren(emp.getEmployeeId(), paymentDate);
-        // 5% spouse + 5% per child
+        
+        // 5% spouse (if married) + 5% per child (regardless of marital status)
+        BigDecimal spouseBonus = BigDecimal.ZERO;
+        if ("married".equalsIgnoreCase(emp.getMaritalStatus())) {
+            spouseBonus = BigDecimal.ONE;
+        }
+        
         BigDecimal rate = (category != null && category.getFamilyAllowanceRate() != null) 
             ? category.getFamilyAllowanceRate() 
             : BigDecimal.valueOf(0.05);
-        BigDecimal members = BigDecimal.valueOf(1 + minorChildren); // spouse + children
+        BigDecimal members = spouseBonus.add(BigDecimal.valueOf(minorChildren)); // spouse (if married) + children
         return baseWithYears.multiply(rate).multiply(members).setScale(2, RoundingMode.HALF_UP);
     }
 

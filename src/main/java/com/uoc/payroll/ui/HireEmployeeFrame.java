@@ -91,7 +91,7 @@ public class HireEmployeeFrame extends JFrame {
         panel.add(staffCategoryCombo);
 
         manageChildrenButton = new JButton("Add / Manage Children");
-        manageChildrenButton.setEnabled(false);
+        manageChildrenButton.setEnabled(true);
         manageChildrenButton.addActionListener(e -> openChildrenDialog());
         childrenSummaryLabel = new JLabel("Children: 0");
         panel.add(manageChildrenButton);
@@ -110,17 +110,6 @@ public class HireEmployeeFrame extends JFrame {
         JScrollPane scrollPane = new JScrollPane(panel);
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
         add(scrollPane);
-
-        maritalStatusCombo.addItemListener(e -> {
-            if (e.getStateChange() == ItemEvent.SELECTED) {
-                boolean married = "married".equalsIgnoreCase((String) e.getItem());
-                manageChildrenButton.setEnabled(married);
-                if (!married) {
-                    childrenBirthDates.clear();
-                    updateChildrenSummary();
-                }
-            }
-        });
     }
 
     private void loadDropdowns() {

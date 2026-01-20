@@ -84,7 +84,7 @@ public class ContractFrame extends JFrame {
         panel.add(txtDuration);
 
         manageChildrenButton = new JButton("Add / Manage Children");
-        manageChildrenButton.setEnabled(false);
+        manageChildrenButton.setEnabled(true);
         manageChildrenButton.addActionListener(e -> openChildrenDialog());
         childrenSummaryLabel = new JLabel("Children: 0");
         panel.add(manageChildrenButton);
@@ -102,17 +102,6 @@ public class ContractFrame extends JFrame {
         JScrollPane scrollPane = new JScrollPane(panel);
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
         add(scrollPane);
-
-        cmbMaritalStatus.addItemListener(e -> {
-            if (e.getStateChange() == ItemEvent.SELECTED) {
-                boolean married = "married".equalsIgnoreCase((String) e.getItem());
-                manageChildrenButton.setEnabled(married);
-                if (!married) {
-                    childrenBirthDates.clear();
-                    updateChildrenSummary();
-                }
-            }
-        });
     }
     
     private void loadDepartmentsToCombo(){
@@ -195,7 +184,6 @@ public class ContractFrame extends JFrame {
         cmbMaritalStatus.setSelectedIndex(0);
         childrenBirthDates.clear();
         updateChildrenSummary();
-        manageChildrenButton.setEnabled(false);
     }
 
     private void openChildrenDialog() {

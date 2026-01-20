@@ -43,6 +43,7 @@ public class ChangeInfoFrame extends JFrame {
     private final List<LocalDate> childrenToAdd = new ArrayList<>();
     private final List<Integer> childIdsToDelete = new ArrayList<>();
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private final JLabel skullLabel = new JLabel("💀");
 
     public ChangeInfoFrame(EmployeeService employeeService, EmployeeUpdateService updateService, int employeeId) {
         this.employeeService = employeeService;
@@ -102,6 +103,7 @@ public class ChangeInfoFrame extends JFrame {
         childrenList.setVisibleRowCount(4);
         JScrollPane childScroll = new JScrollPane(childrenList);
         panel.add(new JLabel("Current / Pending Children"));
+        Skull(panel);
         panel.add(childScroll);
 
         JButton removeChildBtn = new JButton("Remove Selected Child");
@@ -259,6 +261,21 @@ public class ChangeInfoFrame extends JFrame {
             childrenToAdd.remove(cd.birthDate);
         }
         childrenListModel.remove(idx);
+        flashSkull(300);
+    }
+
+    private void Skull(Container parent) {
+        skullLabel.setVisible(false);
+        skullLabel.setFont(skullLabel.getFont().deriveFont(20f));
+        parent.add(skullLabel);
+    }
+
+    private void flashSkull(int milliseconds) {
+        skullLabel.setVisible(true);
+
+        Timer t = new Timer(milliseconds, e -> skullLabel.setVisible(false));
+        t.setRepeats(false);
+        t.start();
     }
 
     private static class ChildDisplay {
