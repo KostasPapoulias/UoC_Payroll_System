@@ -81,7 +81,7 @@ public class ContractService {
      * Creates a new contract employee using the logic defined in Db.java
      */
     public void createContract(String firstName, String lastName, String address, String phone, String maritalStatus, String bankAccount, 
-                               String bankName, int departmentId, double salary, int durationMonths) throws Exception {
+                               String bankName, int departmentId, double salary, int durationMonths, String staffCategory) throws Exception {
         
         Connection conn= null;
         PreparedStatement stmtEmp = null;
@@ -92,13 +92,17 @@ public class ContractService {
             LocalDate today = LocalDate.now();
             LocalDate startDate = today.plusMonths(1).withDayOfMonth(1); 
             LocalDate endDate = startDate.plusMonths(durationMonths);
+            
+            // Determine salary_category_id based on staff category
+            int salaryCategoryId = staffCategory.equalsIgnoreCase("Teaching") ? 4 : 2;
+            
             String sqlEmp = "INSERT INTO employee (first_name, last_name, address, phone, marital_status, " +
                             "hire_date, bank_account, bank_name, department_id, is_active, " +
                             "staff_category_id, employment_type_id, salary_category_id) " +
                             "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, true, " +
-                            "(SELECT staff_category_id FROM staff_category WHERE staff_category_name = 'Administrative'), " +
+                            "(SELECT staff_category_id FROM staff_category WHERE staff_category_name = ?), " +
                             "(SELECT employment_type_id FROM employment_type WHERE employment_type_name = 'Contract'), " +
-                            "NULL)"; 
+                            "?)"; 
 
             stmtEmp = conn.prepareStatement(sqlEmp, PreparedStatement.RETURN_GENERATED_KEYS);
             stmtEmp.setString(1, firstName);
@@ -110,6 +114,8 @@ public class ContractService {
             stmtEmp.setString(7, bankAccount);
             stmtEmp.setString(8, bankName);
             stmtEmp.setInt(9, departmentId);
+            stmtEmp.setString(10, staffCategory);
+            stmtEmp.setInt(11, salaryCategoryId);
             
             int rows = stmtEmp.executeUpdate();
             if (rows == 0) throw new SQLException("CREATING EMPLOYEE FAILED");

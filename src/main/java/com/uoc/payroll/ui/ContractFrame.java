@@ -19,6 +19,7 @@ public class ContractFrame extends JFrame {
     private JTextField txtSalary = new JTextField();
     private JTextField txtDuration = new JTextField();
     private JComboBox<ContractService.Option> cmbDepartment;
+    private JComboBox<String> cmbStaffCategory = new JComboBox<>(new String[]{"Administrative", "Teaching"});
     
     private JLabel statusLabel = new JLabel("Ready");
 
@@ -61,6 +62,9 @@ public class ContractFrame extends JFrame {
         panel.add(new JLabel("Department ID")); 
         cmbDepartment = new JComboBox<>();
         panel.add(cmbDepartment);
+        
+        panel.add(new JLabel("Staff Category"));
+        panel.add(cmbStaffCategory);
 
         panel.add(new JLabel("Contract Salary (€)"));
         panel.add(txtSalary);
@@ -111,6 +115,8 @@ public class ContractFrame extends JFrame {
                 return;
             }
             int deptId=selectedDepartment.getId();
+            
+            String staffCategory = (String) cmbStaffCategory.getSelectedItem();
 
             contractService.createContract(
                 txtFirstName.getText(),
@@ -122,7 +128,8 @@ public class ContractFrame extends JFrame {
                 txtBankName.getText(),
                 deptId,
                 salary,
-                duration
+                duration,
+                staffCategory
             );
 
             showSuccess("Success! Contract Signed.");
