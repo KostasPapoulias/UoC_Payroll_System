@@ -26,7 +26,6 @@ public class HireEmployeeFrame extends JFrame {
     private JComboBox<Option> departmentCombo;
     private JComboBox<Option> staffCategoryCombo;
     private JComboBox<Option> employmentTypeCombo;
-    private JComboBox<Option> salaryCategoryCombo;
     private JLabel statusLabel;
 
     public HireEmployeeFrame(EmployeeService employeeService) {
@@ -53,7 +52,6 @@ public class HireEmployeeFrame extends JFrame {
         bankNameField = new JTextField();
         departmentCombo = new JComboBox<>();
         staffCategoryCombo = new JComboBox<>();
-        salaryCategoryCombo = new JComboBox<>();
 
         panel.add(new JLabel("First Name"));
         panel.add(firstNameField);
@@ -82,9 +80,6 @@ public class HireEmployeeFrame extends JFrame {
         panel.add(new JLabel("Staff Category"));
         panel.add(staffCategoryCombo);
 
-        panel.add(new JLabel("Salary Category"));
-        panel.add(salaryCategoryCombo);
-
         JButton hireButton = new JButton("Hire Employee");
         hireButton.addActionListener(e -> handleHire());
         panel.add(new JLabel(""));
@@ -105,7 +100,6 @@ public class HireEmployeeFrame extends JFrame {
         try {
             loadOptions(departmentCombo, employeeService.loadDepartments());
             loadOptions(staffCategoryCombo, employeeService.loadStaffCategories());
-            loadOptions(salaryCategoryCombo, employeeService.loadSalaryCategories());
             showSuccess("Reference data loaded");
         } catch (SQLException ex) {
             showError("Failed to load reference data: " + ex.getMessage());
@@ -126,6 +120,8 @@ public class HireEmployeeFrame extends JFrame {
     private void handleHire() {
         try {
             int permanentTypeId = 1;
+            int staffCategoryId = getSelectedId(staffCategoryCombo);
+            int salaryCategoryId = (staffCategoryId == 1) ? 1 : 3; // 1 for Administrative, 3 for Teaching
             EmployeeCreateRequest request = new EmployeeCreateRequest(
                     firstNameField.getText(),
                     lastNameField.getText(),
@@ -135,9 +131,9 @@ public class HireEmployeeFrame extends JFrame {
                     bankAccountField.getText(),
                     bankNameField.getText(),
                     getSelectedId(departmentCombo),
-                    getSelectedId(staffCategoryCombo),
+                    staffCategoryId,
                     permanentTypeId,
-                    getSelectedId(salaryCategoryCombo)
+                    salaryCategoryId
             );
 
             int newId = employeeService.hireEmployee(request);
@@ -169,7 +165,6 @@ public class HireEmployeeFrame extends JFrame {
         maritalStatusCombo.setSelectedIndex(0);
         if (departmentCombo.getItemCount() > 0) departmentCombo.setSelectedIndex(0);
         if (staffCategoryCombo.getItemCount() > 0) staffCategoryCombo.setSelectedIndex(0);
-        if (salaryCategoryCombo.getItemCount() > 0) salaryCategoryCombo.setSelectedIndex(0);
     }
 
 
