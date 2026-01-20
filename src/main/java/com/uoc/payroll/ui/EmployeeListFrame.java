@@ -91,6 +91,6 @@ public class EmployeeListFrame extends JFrame {
 
         int employeeId = (int) table.getValueAt(selectedRow, 0);        
         EmployeeUpdateService updateService = new EmployeeUpdateService(employeeService.getDb());
-        new ChangeinfoFrame(employeeService, updateService, employeeId).setVisible(true);
+        new ChangeInfoFrame(employeeService, updateService, employeeId).setVisible(true);
     }
 }

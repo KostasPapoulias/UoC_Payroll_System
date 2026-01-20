@@ -29,20 +29,19 @@ public class MainMenuFrame extends JFrame {
         setSize(400, 500);
         setLocationRelativeTo(null);
 
-       
         JPanel panel = new JPanel(new GridLayout(0, 1, 10, 10));
         panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-       
+        
         JButton btnHire = new JButton("1. Add Employee (Permanent)");
         btnHire.setFont(new Font("Arial", Font.BOLD, 14));
         btnHire.addActionListener(e -> openHireFrame());
         panel.add(btnHire);
-     
+      
         JButton btnContract = new JButton("2. Add Employee (Contract)");
         btnContract.setFont(new Font("Arial", Font.BOLD, 14));
         btnContract.addActionListener(e -> openContractFrame());
         panel.add(btnContract);
-       
+        
         JButton btnEdit = new JButton("3. Edit Employee Details");
         btnEdit.setFont(new Font("Arial", Font.BOLD, 14));
         btnEdit.addActionListener(e -> openEditListFrame());
@@ -52,8 +51,7 @@ public class MainMenuFrame extends JFrame {
         btnUpdateSalary.setFont(new Font("Arial", Font.BOLD, 14));
         btnUpdateSalary.addActionListener(e -> openUpdateSalaryCategoryFrame());
         panel.add(btnUpdateSalary);
-       
-
+        
         JButton btnFire = new JButton("5. Dismiss / Retire Employee");
         btnFire.setFont(new Font("Arial", Font.BOLD, 14));
         btnFire.addActionListener(e -> {
@@ -85,7 +83,7 @@ public class MainMenuFrame extends JFrame {
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         frame.setVisible(true);
     }
-   
+    
     private void openContractFrame() {
         ContractFrame frame = new ContractFrame(contractService);
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);

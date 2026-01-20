@@ -18,7 +18,7 @@ create table if not exists employment_type(
 );
 
 create table if not exists salary_category(
-    salary_category_id int auto_increment primary key,
+    salary_category_id int auto_increment primary key, 
     name varchar(100) not null unique,
     base_salary decimal(10,2), 
     family_allowance_rate decimal(4,2), 
@@ -79,10 +79,10 @@ create table if not exists contract (
 
 
 insert into staff_category (staff_category_name) values ('Administrative'), ('Teaching');
-insert into employment_type (employment_type_name) values ('Permanent'), ('Contract');
-insert into department (name) values ('Computer Science'), ('Physics');
+insert into employment_type (employment_type_name)values ('Permanent'), ('Contract');
+insert into department (name)values ('Computer Science'), ('Physics'),('Maths'),('Chemistry'),('Biology');
 
---4 default salary categories
+
 insert into salary_category (name, base_salary, family_allowance_rate, research_allowance, library_allowance)
 values 
     ('Administrative Permanent', 1200.00, 0.05, 0.00, 0.00),
@@ -92,8 +92,6 @@ values
 on duplicate key update 
     name = values(name);
 
-
-
 create view view_active_permanent_employees as
 select
 	e.employee_id,
@@ -109,21 +107,8 @@ and et.employment_type_name = 'Permanent';
 
 
 
-
-create view view_active_permanent_employees as
+create view full_emp_details as 
 select
-	e.employee_id,
-	e.first_name,
-	e.last_name,
-	e.department_id,
-	e.hire_date
-from 
-	employee e
-join employment_type et on e.employment_type_id = et.employment_type_id
-where e.is_active = true 
-and et.employment_type_name = 'Permanent';
-
-create or replace view full_emp_details as select
 	e.employee_id,
 	e.first_name,
 	e.last_name,
@@ -146,6 +131,34 @@ from employee e
 left join department d on e.department_id = d.department_id
 left join staff_category sc on e.staff_category_id = sc.staff_category_id
 left join employment_type et on e.employment_type_id = et.employment_type_id
+left join salary_category sl on e.salary_category_id = sl.salary_category_id;
+
+
+-- H coalesce μετατρέπει τα NULL σε 0 λόγο πραξεων
+-- H greattest συγκρινει τον μισθό με τη συμβαση και επιλέγει το μεγαλύτερο
+create view based_on_category as 
+select
+    sc.staff_category_name as category,
+    count(e.employee_id) as total_active_employees,
+    max(greatest(coalesce(sl.base_salary, 0), coalesce(c.salary_amount, 0))) as max_salary,
+    min(greatest(coalesce(sl.base_salary, 0), coalesce(c.salary_amount, 0))) as min_salary,
+    avg(greatest(coalesce(sl.base_salary, 0), coalesce(c.salary_amount,  0))) as avg_salary,
+    sum(greatest(coalesce(sl.base_salary, 0), coalesce(c.salary_amount, 0))) as total_monthly_cost,
+    sum(greatest(coalesce(sl.base_salary * 12, 0),coalesce(c.salary_amount* 12, 0))) as est_yearly_cost
+from employee e
+join staff_category sc on e.staff_category_id = sc.staff_category_id
 left join salary_category sl on e.salary_category_id = sl.salary_category_id
-;
+left join contract c on e.employee_id = c.employee_id
+where e.is_active = true 
+group by sc.staff_category_name;
+
+
+
+
+
+
+
+
+
+
 

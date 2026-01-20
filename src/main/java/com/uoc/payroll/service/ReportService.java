@@ -12,40 +12,27 @@ public class ReportService {
     }
     
     /**
-     * SQL for pay status by staff category
+     * SQL for pay status by staff category using view based_on_category
      * @return 
      * @throws SQLException 
      */
     public DefaultTableModel getPayStatus_Category() throws SQLException {
-        String sql = "SELECT sc.staff_category_name AS 'Category', " +
-                     "COUNT(e.employee_id) AS 'Total Active Employees' " +
-                     "FROM employee e " +
-                     "JOIN staff_category sc ON e.staff_category_id = sc.staff_category_id " +
-                     "WHERE e.is_active = true " +
-                     "GROUP BY sc.staff_category_name";
+        String sql ="SELECT category, total_active_employees FROM based_on_category"; 
         return executeQuery(sql);
     }
     
     /**
-     * SQL for maximum, minimum, and average salary by staff category
+     * SQL for maximum, minimum, and average salary by staff category using view based_on_category
      * @return
      * @throws SQLException 
      */
     public DefaultTableModel getSalary_Category() throws SQLException {
-        String sql = "SELECT sc.staff_category_name AS 'Category', " +
-                     "MAX(sl.base_salary) AS 'Max Salary', " +
-                     "MIN(sl.base_salary) AS 'Min Salary', " +
-                     "AVG(sl.base_salary) AS 'Avg Salary' " +
-                     "FROM employee e " +
-                     "JOIN staff_category sc ON e.staff_category_id = sc.staff_category_id " +
-                     "JOIN salary_category sl ON e.salary_category_id = sl.salary_category_id " +
-                     "WHERE e.is_active = true " +
-                     "GROUP BY sc.staff_category_name";
+        String sql ="SELECT category, max_salary, min_salary, avg_salary FROM based_on_category";
         return executeQuery(sql);
     }
     
     /**
-     * SQL for average salary by t ime period
+     * SQL for average salary by t ime period 
      * @return
      * @throws SQLException 
      */
@@ -82,19 +69,12 @@ public class ReportService {
         }
     }
     /**
-     * SQL for total pay cost by staff category
+     * SQL for total pay cost by staff category using view based_on_category
      * @return
      * @throws SQLException 
      */
     public DefaultTableModel getTotalCost_Category() throws SQLException {
-        String sql = "SELECT sc.staff_category_name AS 'Category', " +
-                     "SUM(sl.base_salary) AS 'Total Monthly Cost', " +
-                     "SUM(sl.base_salary * 14) AS 'Est. Yearly Cost (14 salaries)' " +
-                     "FROM employee e " +
-                     "JOIN staff_category sc ON e.staff_category_id = sc.staff_category_id " +
-                     "JOIN salary_category sl ON e.salary_category_id = sl.salary_category_id " +
-                     "WHERE e.is_active = true " +
-                     "GROUP BY sc.staff_category_name";
+        String sql ="SELECT category, total_monthly_cost, est_yearly_cost FROM based_on_category";
         return executeQuery(sql);
     }
     /**
