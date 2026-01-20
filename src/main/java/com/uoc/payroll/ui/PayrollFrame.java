@@ -37,7 +37,7 @@ public class PayrollFrame extends JFrame {
 
     private void initUI() {
         setTitle("Payroll Payment");
-        setSize(900, 600);
+        setSize(900, 750);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
@@ -98,7 +98,7 @@ public class PayrollFrame extends JFrame {
         table = new JTable(tableModel);
         JScrollPane scrollPane = new JScrollPane(table);
 
-        summaryArea = new JTextArea(5, 80);
+        summaryArea = new JTextArea(8, 80);
         summaryArea.setEditable(false);
         summaryArea.setLineWrap(true);
         summaryArea.setWrapStyleWord(true);
@@ -195,7 +195,17 @@ public class PayrollFrame extends JFrame {
         }
         StringBuilder sb = new StringBuilder();
         sb.append("Totals per Category:\n");
-        totalsByCategory.forEach((cat, total) -> sb.append(cat).append(": ").append(total).append("\n"));
+        
+        // Debug: print actual category names
+        System.out.println("DEBUG: Actual categories in map: " + totalsByCategory.keySet());
+        
+        // Display all categories in a fixed order
+        String[] categories = {"Administrative Permanent", "Administrative Contract", "Teaching Permanent", "Teaching Contract"};
+        for (String category : categories) {
+            BigDecimal total = totalsByCategory.getOrDefault(category, BigDecimal.ZERO);
+            sb.append(category).append(": ").append(total).append("\n");
+        }
+        
         sb.append("\nGrand Total: ").append(grandTotal);
         summaryArea.setText(sb.toString());
     }

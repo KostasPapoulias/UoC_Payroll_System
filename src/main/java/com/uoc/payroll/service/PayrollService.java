@@ -120,6 +120,12 @@ public class PayrollService {
             
             boolean isPermanent = emp.getEmploymentTypeId() == 1;
             boolean isContract = emp.getEmploymentTypeId() == 2;
+            
+            // Skip employees not yet hired (hire date is after payment date)
+            if (emp.getHireDate().isAfter(paymentDate)) {
+                System.out.println("  -> Skipped: Not yet hired (hire date is after payment date)");
+                continue;
+            }
 
             // If filter provided, skip employees not in selected categories
             if (filter != null && !filter.isEmpty()) {
@@ -158,11 +164,11 @@ public class PayrollService {
             }
             System.out.println("  Base Salary: " + base);
             
-            BigDecimal yearsMultiplier = calculateYearsMultiplier(emp.getHireDate(), paymentDate);
+            BigDecimal yearsMultiplier = calculateYearsMultiplier(emp.getHireDate(), paymentDate, emp.getEmploymentTypeId());
             BigDecimal baseWithYears = base.multiply(yearsMultiplier).setScale(2, RoundingMode.HALF_UP);
             
             BigDecimal familyAllowance = calculateFamilyAllowance(emp, category, baseWithYears, paymentDate);
-            BigDecimal otherAllowance = calculateOtherAllowance(emp, category);
+            BigDecimal otherAllowance = calculateOtherAllowance(emp, category, paymentDate);
             
             PayrollRow row = new PayrollRow(
                     emp.getEmployeeId(),
@@ -208,10 +214,15 @@ public class PayrollService {
         return staff + " " + employment;
     }
 
-    private BigDecimal calculateYearsMultiplier(LocalDate hireDate, LocalDate paymentDate) {
+    private BigDecimal calculateYearsMultiplier(LocalDate hireDate, LocalDate paymentDate, int employmentTypeId) {
+        // Contract employees (employment_type_id = 2) have no year multiplier
+        if (employmentTypeId == 2) {
+            return BigDecimal.ONE.setScale(2, RoundingMode.HALF_UP);
+        }
+        
+        // Permanent employees (employment_type_id = 1): 15% per year of service
         long years = ChronoUnit.YEARS.between(hireDate, paymentDate);
-        long extraYears = Math.max(0, years - 1); // 15% per year after first year
-        BigDecimal increment = BigDecimal.valueOf(0.15).multiply(BigDecimal.valueOf(extraYears));
+        BigDecimal increment = BigDecimal.valueOf(0.15).multiply(BigDecimal.valueOf(years));
         return BigDecimal.ONE.add(increment).setScale(2, RoundingMode.HALF_UP);
     }
 
@@ -229,12 +240,26 @@ public class PayrollService {
         return baseWithYears.multiply(rate).multiply(members).setScale(2, RoundingMode.HALF_UP);
     }
 
-    private BigDecimal calculateOtherAllowance(EmployeeDAO.EmployeeInfo emp, SalaryCategory category) {
+    private BigDecimal calculateOtherAllowance(EmployeeDAO.EmployeeInfo emp, SalaryCategory category, LocalDate paymentDate) throws SQLException {
         // staff_category_id: 1=Administrative, 2=Teaching
         // employment_type_id 1=Permanent, 2=Contract
         boolean isTeaching = emp.getStaffCategoryId() == 2;
         boolean isPermanent = emp.getEmploymentTypeId() == 1;
         boolean isContract = emp.getEmploymentTypeId() == 2;
+        
+        // Skip allowances if employee not yet hired
+        if (emp.getHireDate().isAfter(paymentDate)) {
+            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        }
+        
+        // For contract employees, check if contract has ended
+        if (isContract) {
+            ContractDAO.ContractInfo contract = contractDAO.findActiveContract(emp.getEmployeeId(), paymentDate);
+            if (contract == null || (contract.getEndDate() != null && contract.getEndDate().isBefore(paymentDate))) {
+                // Contract has ended or doesn't exist
+                return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+            }
+        }
 
         if (category == null) {
             return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
@@ -246,6 +271,12 @@ public class PayrollService {
                 : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
         }
         if (isTeaching && isContract) {
+            return category.getResearchAllowance() != null 
+                ? category.getResearchAllowance().setScale(2, RoundingMode.HALF_UP) 
+                : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        }
+        // Administrative employees (both permanent and contract) get library allowance
+        if (!isTeaching) {
             return category.getLibraryAllowance() != null 
                 ? category.getLibraryAllowance().setScale(2, RoundingMode.HALF_UP) 
                 : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
