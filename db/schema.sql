@@ -134,18 +134,21 @@ left join employment_type et on e.employment_type_id = et.employment_type_id
 left join salary_category sl on e.salary_category_id = sl.salary_category_id;
 
 
+-- H coalesce μετατρέπει τα NULL σε 0 λόγο πραξεων
+-- H greattest συγκρινει τον μισθό με τη συμβαση και επιλέγει το μεγαλύτερο
 create view based_on_category as 
 select
-	sc.staff_category_name as category,
-	count(e.employee_id) as total_active_employees,
-	max(sl.base_salary) as max_salary,
-    min(sl.base_salary) as min_salary,
-    avg(sl.base_salary) as avg_salary,
-    sum(sl.base_salary) as total_monthly_cost,
-    sum(sl.base_salary * 14) as est_yearly_cost
+    sc.staff_category_name as category,
+    count(e.employee_id) as total_active_employees,
+    max(greatest(coalesce(sl.base_salary, 0), coalesce(c.salary_amount, 0))) as max_salary,
+    min(greatest(coalesce(sl.base_salary, 0), coalesce(c.salary_amount, 0))) as min_salary,
+    avg(greatest(coalesce(sl.base_salary, 0), coalesce(c.salary_amount,  0))) as avg_salary,
+    sum(greatest(coalesce(sl.base_salary, 0), coalesce(c.salary_amount, 0))) as total_monthly_cost,
+    sum(greatest(coalesce(sl.base_salary * 12, 0),coalesce(c.salary_amount* 12, 0))) as est_yearly_cost
 from employee e
 join staff_category sc on e.staff_category_id = sc.staff_category_id
-join salary_category sl on e.salary_category_id = sl.salary_category_id
+left join salary_category sl on e.salary_category_id = sl.salary_category_id
+left join contract c on e.employee_id = c.employee_id
 where e.is_active = true 
 group by sc.staff_category_name;
 
