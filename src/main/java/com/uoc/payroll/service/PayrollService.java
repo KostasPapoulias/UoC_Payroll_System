@@ -7,6 +7,7 @@ import com.uoc.payroll.dao.EmployeeDAO;
 import com.uoc.payroll.dao.PaymentDAO;
 import com.uoc.payroll.dao.SalaryCategoryDAO;
 import com.uoc.payroll.model.PayrollRow;
+import com.uoc.payroll.model.CategoryKey;
 import com.uoc.payroll.model.SalaryCategory;
 
 import java.math.BigDecimal;
@@ -41,12 +42,51 @@ public class PayrollService {
 
     //Preview payroll without persisting
     public List<PayrollRow> previewPayroll(LocalDate paymentDate) throws SQLException {
-        return computeRows(paymentDate);
+        return computeRows(paymentDate, null);
+    }
+
+    // Overload with category filtering
+    public List<PayrollRow> previewPayroll(LocalDate paymentDate, List<CategoryKey> selectedCategories) throws SQLException {
+        return computeRows(paymentDate, selectedCategories);
     }
 
     //Execute payroll with one transaction inserting all payments
     public void executePayroll(LocalDate paymentDate) throws SQLException {
-        List<PayrollRow> rows = computeRows(paymentDate);
+        List<PayrollRow> rows = computeRows(paymentDate, null);
+        try (Connection conn = db.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                for (PayrollRow row : rows) {
+                    paymentDAO.insertPayment(row, paymentDate, conn);
+                }
+                conn.commit();
+            } catch (Exception ex) {
+                conn.rollback();
+                throw ex instanceof SQLException ? (SQLException) ex : new SQLException("Payroll execution failed", ex);
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        }
+    }
+
+    // Overload with category filtering and double-pay guard
+    public void executePayroll(LocalDate paymentDate, List<CategoryKey> selectedCategories) throws SQLException {
+        // Guard: prevent double-pay per category in same month
+        int year = paymentDate.getYear();
+        int month = paymentDate.getMonthValue();
+        if (selectedCategories != null && !selectedCategories.isEmpty()) {
+            List<String> alreadyPaid = new ArrayList<>();
+            for (CategoryKey k : selectedCategories) {
+                if (paymentDAO.hasPaymentsForMonthCategory(year, month, k.getStaffCategoryId(), k.getEmploymentTypeId())) {
+                    alreadyPaid.add(k.toString());
+                }
+            }
+            if (!alreadyPaid.isEmpty()) {
+                throw new SQLException("Cannot pay twice in the same month for: " + String.join(", ", alreadyPaid));
+            }
+        }
+
+        List<PayrollRow> rows = computeRows(paymentDate, selectedCategories);
         try (Connection conn = db.getConnection()) {
             conn.setAutoCommit(false);
             try {
@@ -64,7 +104,7 @@ public class PayrollService {
     }
 
     // Core calculation shared by preview and execute
-    private List<PayrollRow> computeRows(LocalDate paymentDate) throws SQLException {
+    private List<PayrollRow> computeRows(LocalDate paymentDate, List<CategoryKey> filter) throws SQLException {
         List<EmployeeDAO.EmployeeInfo> employees = employeeDAO.findAllActiveEmployees();
         System.out.println("=== PAYROLL DEBUG ===");
         System.out.println("Payment Date: " + paymentDate);
@@ -78,15 +118,30 @@ public class PayrollService {
             System.out.println("  Staff Category ID: " + emp.getStaffCategoryId());
             System.out.println("  Hire Date: " + emp.getHireDate());
             
-            SalaryCategory category=null;
-            try{
-                if(emp.getSalaryCategoryId()>0){
-                    category=salaryCategoryDAO.findById(emp.getSalaryCategoryId());
+            boolean isPermanent = emp.getEmploymentTypeId() == 1;
+            boolean isContract = emp.getEmploymentTypeId() == 2;
+
+            // If filter provided, skip employees not in selected categories
+            if (filter != null && !filter.isEmpty()) {
+                boolean match = false;
+                for (CategoryKey k : filter) {
+                    if (k.getStaffCategoryId() == emp.getStaffCategoryId() && k.getEmploymentTypeId() == emp.getEmploymentTypeId()) {
+                        match = true; break;
+                    }
                 }
-            }catch(Exception e){
-                System.out.println("ERROR LOADING CATEGORY: "+e.getMessage());
+                if (!match) {
+                    System.out.println("  -> Skipped by selection filter");
+                    continue;
+                }
             }
             
+            // Salary category is always needed (for allowances and base salary for permanent)
+            if (emp.getSalaryCategoryId() == 0 || emp.getSalaryCategoryId() < 1) {
+                System.out.println(" SKIPPED: Missing salary_category_id");
+                continue;
+            }
+            
+            SalaryCategory category = salaryCategoryDAO.findById(emp.getSalaryCategoryId());
             if (category == null) {
                 System.out.println(" WARNING: Salary category " + emp.getSalaryCategoryId() + " not found or missing.");
             } else {
