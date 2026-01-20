@@ -64,7 +64,7 @@ public class Db {
         }
     }
     
-    public void signContract(String first_name, String last_name, String address, String phone,String marital_status,String bank_account, String bank_name,int department_id,double contract_salary_amount,int durationMonths)throws SQLException{
+    public void signContract(String first_name, String last_name, String address, String phone, String marital_status, String bank_account, String bank_name, int department_id, double contract_salary_amount, int durationMonths, String staffCategory) throws SQLException {
         Connection conn=null;
         PreparedStatement Emp=null;
         PreparedStatement Contr=null;
@@ -74,14 +74,18 @@ public class Db {
             LocalDate today = LocalDate.now();
             LocalDate startDate = today.plusMonths(1).withDayOfMonth(1);
             LocalDate endDate = startDate.plusMonths(durationMonths);
+            
+            // Determine salary_category_id based on staff category
+            int salaryCategoryId = staffCategory.equalsIgnoreCase("Teaching") ? 4 : 2;
+            
             String sqlEmp="INSERT INTO employee " +
                     "(first_name, last_name, address, phone, marital_status, " +
                     "hire_date, bank_account, bank_name, department_id, " +
                     "staff_category_id, employment_type_id, salary_category_id, is_active) " +
                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, " +
-                    "(SELECT staff_category_id FROM staff_category WHERE staff_category_name = 'Administrative'), " +
-                    "(SELECT employment_type_id FROM employment_type WHERE employment_type_name = 'Contract'), " + // <--- ΔΙΟΡΘΩΘΗΚΕ ΤΟ TYPO ΕΔΩ
-                    "NULL, true)";
+                    "(SELECT staff_category_id FROM staff_category WHERE staff_category_name = ?), " +
+                    "(SELECT employment_type_id FROM employment_type WHERE employment_type_name = 'Contract'), " +
+                    "?, true)";
             Emp=conn.prepareStatement(sqlEmp, PreparedStatement.RETURN_GENERATED_KEYS);
             Emp.setString(1,first_name);
             Emp.setString(2,last_name);
@@ -92,6 +96,8 @@ public class Db {
             Emp.setString(7,bank_account);
             Emp.setString(8,bank_name);
             Emp.setInt(9,department_id);
+            Emp.setString(10,staffCategory);
+            Emp.setInt(11,salaryCategoryId);
             Emp.executeUpdate();
 
             int newEmployeeId=-1;

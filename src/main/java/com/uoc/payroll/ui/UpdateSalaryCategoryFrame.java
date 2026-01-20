@@ -17,9 +17,12 @@ public class UpdateSalaryCategoryFrame extends JFrame {
     private final SalaryPolicyService service;
     
     private JComboBox<SalaryCategory> categoryCombo;
+    private JLabel baseSalaryLabel;
     private JTextField baseSalaryField;
     private JTextField familyRateField;
+    private JLabel researchLabel;
     private JTextField researchAllowanceField;
+    private JLabel libraryLabel;
     private JTextField libraryAllowanceField;
     private JLabel statusLabel;
 
@@ -49,16 +52,19 @@ public class UpdateSalaryCategoryFrame extends JFrame {
         panel.add(new JLabel("Salary Category:"));
         panel.add(categoryCombo);
 
-        panel.add(new JLabel("Base Salary:"));
+        baseSalaryLabel = new JLabel("Base Salary:");
+        panel.add(baseSalaryLabel);
         panel.add(baseSalaryField);
 
         panel.add(new JLabel("Family Allowance Rate:"));
         panel.add(familyRateField);
 
-        panel.add(new JLabel("Research Allowance:"));
+        researchLabel = new JLabel("Research Allowance:");
+        panel.add(researchLabel);
         panel.add(researchAllowanceField);
 
-        panel.add(new JLabel("Library Allowance:"));
+        libraryLabel = new JLabel("Library Allowance:");
+        panel.add(libraryLabel);
         panel.add(libraryAllowanceField);
 
         JButton updateButton = new JButton("Update");
@@ -103,7 +109,29 @@ public class UpdateSalaryCategoryFrame extends JFrame {
             familyRateField.setText(selected.getFamilyAllowanceRate().toString());
             researchAllowanceField.setText(selected.getResearchAllowance().toString());
             libraryAllowanceField.setText(selected.getLibraryAllowance().toString());
+            updateAllowanceVisibility(selected);
         }
+    }
+
+    private void updateAllowanceVisibility(SalaryCategory selected) {
+        String name = selected.getName() != null ? selected.getName().toLowerCase() : "";
+        boolean isTeaching = name.contains("teach");
+        boolean isAdministrative = name.contains("admin");
+        boolean isContract = name.contains("contract");
+        boolean isPermanent = name.contains("permanent");
+
+        boolean showResearch = isTeaching&&isPermanent; // hide for administrative
+        boolean showLibrary = isTeaching&&isContract;       // hide for teaching
+        boolean showBase = isPermanent;          // hide base salary for contracts
+
+        researchLabel.setVisible(showResearch);
+        researchAllowanceField.setVisible(showResearch);
+
+        libraryLabel.setVisible(showLibrary);
+        libraryAllowanceField.setVisible(showLibrary);
+
+        baseSalaryLabel.setVisible(showBase);
+        baseSalaryField.setVisible(showBase);
     }
 
     /**

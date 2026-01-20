@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 /**
  * Model for Salary Category
  */
-public class SalaryCategory {
+public class SalaryCategory{
     private final int salaryCategoryId;
     private final String name;
     private final BigDecimal baseSalary;

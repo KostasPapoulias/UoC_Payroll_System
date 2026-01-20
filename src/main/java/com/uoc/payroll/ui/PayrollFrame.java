@@ -1,6 +1,7 @@
 package com.uoc.payroll.ui;
 
 import com.uoc.payroll.model.PayrollRow;
+import com.uoc.payroll.model.CategoryKey;
 import com.uoc.payroll.service.PayrollService;
 
 import javax.swing.*;
@@ -24,6 +25,10 @@ public class PayrollFrame extends JFrame {
     private JTable table;
     private DefaultTableModel tableModel;
     private JTextArea summaryArea;
+    private JCheckBox adminPerm;
+    private JCheckBox adminCont;
+    private JCheckBox teachPerm;
+    private JCheckBox teachCont;
 
     public PayrollFrame(PayrollService payrollService) {
         this.payrollService = payrollService;
@@ -32,35 +37,55 @@ public class PayrollFrame extends JFrame {
 
     private void initUI() {
         setTitle("Payroll Payment");
-        setSize(900, 600);
+        setSize(900, 750);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-        JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        
-        topPanel.add(new JLabel("Payment Month:"));
+        // Build header with stacked rows to avoid components being clipped
+        JPanel topPanel = new JPanel();
+        topPanel.setLayout(new BoxLayout(topPanel, BoxLayout.Y_AXIS));
+
+        // Row 1: Month/Year selectors
+        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        row1.add(new JLabel("Payment Month:"));
         String[] months = {"January", "February", "March", "April", "May", "June", 
                           "July", "August", "September", "October", "November", "December"};
         monthCombo = new JComboBox<>(months);
         monthCombo.setSelectedIndex(LocalDate.now().getMonthValue() - 1);
-        topPanel.add(monthCombo);
+        row1.add(monthCombo);
         
-        topPanel.add(new JLabel("Year:"));
+        row1.add(new JLabel("Year:"));
         Integer[] years = new Integer[31];
         for (int i = 0; i < 31; i++) {
             years[i] = 2020 + i;
         }
         yearCombo = new JComboBox<>(years);
         yearCombo.setSelectedItem(LocalDate.now().getYear());
-        topPanel.add(yearCombo);
+        row1.add(yearCombo);
+        topPanel.add(row1);
 
-        JButton previewBtn = new JButton("Preview Payroll");
-        previewBtn.addActionListener(e -> preview());
-        topPanel.add(previewBtn);
+        // Category selection panel
+        JPanel catPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        catPanel.add(new JLabel("Categories:"));
+        adminPerm = new JCheckBox("Administrative Permanent", true);
+        adminCont = new JCheckBox("Administrative Contract", true);
+        teachPerm = new JCheckBox("Teaching Permanent", true);
+        teachCont = new JCheckBox("Teaching Contract", true);
+        catPanel.add(adminPerm);
+        catPanel.add(adminCont);
+        catPanel.add(teachPerm);
+        catPanel.add(teachCont);
+        topPanel.add(catPanel);
 
+        // Row 3: Action buttons
+        JPanel row3 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        // JButton previewBtn = new JButton("Preview Payroll");
+        // previewBtn.addActionListener(e -> preview(true));
+        // row3.add(previewBtn);
         JButton payBtn = new JButton("Pay All Employees");
         payBtn.addActionListener(e -> execute());
-        topPanel.add(payBtn);
+        row3.add(payBtn);
+        topPanel.add(row3);
 
         String[] columns = {"Employee Name", "Salary Category", "Base Salary", "Years Multiplier",
                 "Family Allowance", "Other Allowance", "Total Salary"};
@@ -73,7 +98,7 @@ public class PayrollFrame extends JFrame {
         table = new JTable(tableModel);
         JScrollPane scrollPane = new JScrollPane(table);
 
-        summaryArea = new JTextArea(5, 80);
+        summaryArea = new JTextArea(8, 80);
         summaryArea.setEditable(false);
         summaryArea.setLineWrap(true);
         summaryArea.setWrapStyleWord(true);
@@ -86,15 +111,27 @@ public class PayrollFrame extends JFrame {
         content.add(summaryScroll, BorderLayout.SOUTH);
 
         setContentPane(content);
+
+        // Auto-refresh preview on control changes (no popup on empty)
+        monthCombo.addActionListener(e -> preview(false));
+        yearCombo.addActionListener(e -> preview(false));
+        adminPerm.addItemListener(e -> preview(false));
+        adminCont.addItemListener(e -> preview(false));
+        teachPerm.addItemListener(e -> preview(false));
+        teachCont.addItemListener(e -> preview(false));
+
+        // Populate initial preview
+        SwingUtilities.invokeLater(() -> preview(false));
     }
 
-    private void preview() {
+    private void preview(boolean showEmptyDialog) {
         try {
             LocalDate paymentDate = getLastDayOfMonth();
-            List<PayrollRow> rows = payrollService.previewPayroll(paymentDate);
+            List<CategoryKey> selected = getSelectedCategories();
+            List<PayrollRow> rows = payrollService.previewPayroll(paymentDate, selected);
             populateTable(rows);
             populateSummary(rows);
-            if (rows.isEmpty()) {
+            if (showEmptyDialog && rows.isEmpty()) {
                 showInfo("Preview returned 0 employees. Check if:\n1. Employees exist in DB (is_active=true)\n2. Salary categories are assigned\n3. Hire dates are before payment date");
             }
         } catch (Exception ex) {
@@ -106,9 +143,10 @@ public class PayrollFrame extends JFrame {
     private void execute() {
         try {
             LocalDate paymentDate = getLastDayOfMonth();
-            payrollService.executePayroll(paymentDate);
+            List<CategoryKey> selected = getSelectedCategories();
+            payrollService.executePayroll(paymentDate, selected);
             showInfo("Payroll executed successfully for " + paymentDate + ".");
-            List<PayrollRow> rows = payrollService.previewPayroll(paymentDate);
+            List<PayrollRow> rows = payrollService.previewPayroll(paymentDate, selected);
             populateTable(rows);
             populateSummary(rows);
         } catch (Exception ex) {
@@ -122,6 +160,15 @@ public class PayrollFrame extends JFrame {
         int year = (Integer) yearCombo.getSelectedItem();
         YearMonth yearMonth = YearMonth.of(year, month);
         return yearMonth.atEndOfMonth();
+    }
+
+    private List<CategoryKey> getSelectedCategories() {
+        java.util.ArrayList<CategoryKey> list = new java.util.ArrayList<>();
+        if (adminPerm.isSelected()) list.add(new CategoryKey(1, 1));
+        if (adminCont.isSelected()) list.add(new CategoryKey(1, 2));
+        if (teachPerm.isSelected()) list.add(new CategoryKey(2, 1));
+        if (teachCont.isSelected()) list.add(new CategoryKey(2, 2));
+        return list;
     }
 
     private void populateTable(List<PayrollRow> rows) {
@@ -148,7 +195,17 @@ public class PayrollFrame extends JFrame {
         }
         StringBuilder sb = new StringBuilder();
         sb.append("Totals per Category:\n");
-        totalsByCategory.forEach((cat, total) -> sb.append(cat).append(": ").append(total).append("\n"));
+        
+        // Debug: print actual category names
+        System.out.println("DEBUG: Actual categories in map: " + totalsByCategory.keySet());
+        
+        // Display all categories in a fixed order
+        String[] categories = {"Administrative Permanent", "Administrative Contract", "Teaching Permanent", "Teaching Contract"};
+        for (String category : categories) {
+            BigDecimal total = totalsByCategory.getOrDefault(category, BigDecimal.ZERO);
+            sb.append(category).append(": ").append(total).append("\n");
+        }
+        
         sb.append("\nGrand Total: ").append(grandTotal);
         summaryArea.setText(sb.toString());
     }

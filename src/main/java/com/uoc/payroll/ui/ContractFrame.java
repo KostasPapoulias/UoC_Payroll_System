@@ -3,6 +3,7 @@ package com.uoc.payroll.ui;
 import com.uoc.payroll.service.ContractService;
 import javax.swing.*;
 import java.awt.*;
+import java.util.List;
 
 public class ContractFrame extends JFrame {
 
@@ -17,17 +18,20 @@ public class ContractFrame extends JFrame {
     private JTextField txtBankName = new JTextField();
     private JTextField txtSalary = new JTextField();
     private JTextField txtDuration = new JTextField();
+    private JComboBox<ContractService.Option> cmbDepartment;
+    private JComboBox<String> cmbStaffCategory = new JComboBox<>(new String[]{"Administrative", "Teaching"});
     
     private JLabel statusLabel = new JLabel("Ready");
 
     public ContractFrame(ContractService contractService) {
         this.contractService = contractService;
         initializeUI();
+        loadDepartmentsToCombo();
     }
 
     private void initializeUI() {
         setTitle("Sign New Contract");
-        setSize(400, 600);
+        setSize(400, 650);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
 
@@ -55,10 +59,12 @@ public class ContractFrame extends JFrame {
         panel.add(new JLabel("Bank Name"));
         panel.add(txtBankName);
         
-        panel.add(new JLabel("Department ID (e.g. 1)")); 
-        JTextField txtDeptId = new JTextField("1");
-        txtDeptId.setEditable(false); // Το κλειδώνουμε για απλότητα
-        panel.add(txtDeptId);
+        panel.add(new JLabel("Department ID")); 
+        cmbDepartment = new JComboBox<>();
+        panel.add(cmbDepartment);
+        
+        panel.add(new JLabel("Staff Category"));
+        panel.add(cmbStaffCategory);
 
         panel.add(new JLabel("Contract Salary (€)"));
         panel.add(txtSalary);
@@ -76,7 +82,21 @@ public class ContractFrame extends JFrame {
         panel.add(statusLabel);
 
         JScrollPane scrollPane = new JScrollPane(panel);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
         add(scrollPane);
+    }
+    
+    private void loadDepartmentsToCombo(){
+        try{
+            List<ContractService.Option> departments=contractService.loadDepartments();
+            cmbDepartment.removeAllItems();
+            for(int i=0; i<departments.size();i++){
+                ContractService.Option department = departments.get(i);
+                cmbDepartment.addItem(department);
+            }
+        }catch(Exception e){
+            showError("ERROR LOADING DEPARTMENTS: "+e.getMessage());
+        }
     }
 
     private void handleSave() {
@@ -88,7 +108,15 @@ public class ContractFrame extends JFrame {
 
             double salary = Double.parseDouble(txtSalary.getText());
             int duration = Integer.parseInt(txtDuration.getText());
-            int deptId = 1;
+            
+            ContractService.Option selectedDepartment=(ContractService.Option) cmbDepartment.getSelectedItem();
+            if(selectedDepartment==null){
+                showError("PLEASE SELECT A DEPARTMENT");
+                return;
+            }
+            int deptId=selectedDepartment.getId();
+            
+            String staffCategory = (String) cmbStaffCategory.getSelectedItem();
 
             contractService.createContract(
                 txtFirstName.getText(),
@@ -100,7 +128,8 @@ public class ContractFrame extends JFrame {
                 txtBankName.getText(),
                 deptId,
                 salary,
-                duration
+                duration,
+                staffCategory
             );
 
             showSuccess("Success! Contract Signed.");
